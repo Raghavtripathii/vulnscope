@@ -31,6 +31,23 @@ rules:
       cwe:
         - "CWE-798: Use of Hard-coded Credentials"
       category: security
+  - id: vulnscope-hardcoded-secret-javascript-property
+    languages: [javascript]
+    severity: WARNING
+    message: A credential-like property of an object is set to a hardcoded string. Load secrets from environment variables or a secret manager instead.
+    patterns:
+      - pattern: "{..., $KEY: $STR, ...}"
+      - metavariable-regex:
+          metavariable: $KEY
+          regex: (?i).*(api_?key|secret|token|passw(or)?d|pwd|private_?key|access_?key).*
+      - metavariable-regex:
+          metavariable: $STR
+          regex: ^(["'`])[^"'`$]{8,}\1$
+      - focus-metavariable: $STR
+    metadata:
+      cwe:
+        - "CWE-798: Use of Hard-coded Credentials"
+      category: security
   - id: vulnscope-xss-html-sink
     languages: [javascript]
     severity: WARNING
@@ -92,7 +109,7 @@ rules:
           metavariable: $ARG
           patterns:
             - pattern-either:
-                - pattern: '`...${$X}...`'
+                - pattern: "`...${$X}...`"
                 - pattern: $A + $B
             - pattern-not: '"..." + "..."'
     metadata:
