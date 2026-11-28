@@ -10,3 +10,12 @@ rules:
       cwe:
         - "CWE-287: Improper Authentication"
       category: security
+  - id: vulnscope-unverified-jwt-python-legacy
+    languages: [python]
+    severity: ERROR
+    message: A login token is decoded with signature checking switched off (verify=False), so anyone can forge its contents. Pass the secret key and an allowed algorithm and leave verification on.
+    pattern: jwt.decode(..., verify=False, ...)
+    metadata:
+      cwe:
+        - "CWE-287: Improper Authentication"
+      category: security
