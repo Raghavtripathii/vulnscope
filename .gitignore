@@ -40,3 +40,8 @@ ml/data/processed/
 .idea/
 .DS_Store
 Thumbs.db
+recall_before/
+recall_after/
+recall_strict/
+backend/scripts/reset_password.py
+docs/ablation/ratings_key.csv
