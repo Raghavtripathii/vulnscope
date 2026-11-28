@@ -1,0 +1,41 @@
+{
+  "description": "Hand-labelled vulnerabilities in three public, intentionally vulnerable apps, restricted to VulnScope's four classes. Labels are NOT exhaustive: they cover only the lines the labeller verified. 'author' means the app's own comment or lab README marks it as vulnerable; 'reviewer' means the labeller read the code and judged it. 'core' = a code pattern the detectors are meant to catch (hardcoded literal, string-built SQL, string-built HTML, unverified JWT decode). 'broader' = a design-level weakness that no pattern rule is expected to catch.",
+  "apps": {
+    "Vulnerable-Flask-App": {"url": "https://github.com/we45/Vulnerable-Flask-App", "commit": "b6a4f97afd466e83e1f60781494252dec1c37039"},
+    "pygoat": {"url": "https://github.com/adeyosemanputra/pygoat", "commit": "2aa4cc14f251e4a780e94e200aed6b36a5b15c21"},
+    "NodeGoat": {"url": "https://github.com/OWASP/NodeGoat", "commit": "c5cb68a7084e4ae7dcc60e6a98768720a81841e8"}
+  },
+  "labels": [
+    {"id": "vfa-secret-hmac-1", "file": "Vulnerable-Flask-App/app/app.py", "class": "hardcoded_secret", "lines": [26, 26], "tier": "core", "source": "reviewer"},
+    {"id": "vfa-secret-hmac-2", "file": "Vulnerable-Flask-App/app/app.py", "class": "hardcoded_secret", "lines": [27, 27], "tier": "core", "source": "reviewer"},
+    {"id": "vfa-secret-flask-key", "file": "Vulnerable-Flask-App/app/app.py", "class": "hardcoded_secret", "lines": [28, 28], "tier": "core", "source": "reviewer"},
+    {"id": "vfa-sqli-search", "file": "Vulnerable-Flask-App/app/app.py", "class": "sql_injection", "lines": [261, 265], "tier": "core", "source": "reviewer"},
+    {"id": "vfa-xss-404", "file": "Vulnerable-Flask-App/app/app.py", "class": "xss", "lines": [103, 114], "tier": "core", "source": "reviewer"},
+    {"id": "vfa-xss-error", "file": "Vulnerable-Flask-App/app/app.py", "class": "xss", "lines": [271, 281], "tier": "core", "source": "reviewer"},
+    {"id": "vfa-jwt-unverified", "file": "Vulnerable-Flask-App/app/app.py", "class": "broken_authentication", "lines": [97, 97], "tier": "core", "source": "reviewer"},
+
+    {"id": "pg-sqli-lab", "file": "pygoat/dockerized_labs/sql_injection_lab/app.py", "class": "sql_injection", "lines": [50, 57], "tier": "core", "source": "author"},
+    {"id": "pg-secret-sqli-lab", "file": "pygoat/dockerized_labs/sql_injection_lab/app.py", "class": "hardcoded_secret", "lines": [7, 7], "tier": "core", "source": "reviewer"},
+    {"id": "pg-secret-broken-auth-lab", "file": "pygoat/dockerized_labs/broken_auth_lab/app.py", "class": "hardcoded_secret", "lines": [16, 16], "tier": "core", "source": "author"},
+    {"id": "pg-secret-auth-failure-lab", "file": "pygoat/dockerized_labs/auth_failure_lab/app.py", "class": "hardcoded_secret", "lines": [12, 12], "tier": "core", "source": "author"},
+    {"id": "pg-secret-settings", "file": "pygoat/pygoat/settings.py", "class": "hardcoded_secret", "lines": [23, 23], "tier": "core", "source": "reviewer"},
+    {"id": "pg-secret-security-headers", "file": "pygoat/challenge/labs/security_headers_lab/app.py", "class": "hardcoded_secret", "lines": [15, 15], "tier": "core", "source": "reviewer"},
+    {"id": "pg-secret-business-logic", "file": "pygoat/challenge/labs/business_logic_lab/app.py", "class": "hardcoded_secret", "lines": [5, 5], "tier": "core", "source": "reviewer"},
+    {"id": "pg-secret-insufficient-logging", "file": "pygoat/dockerized_labs/insufficient_logging_lab/app.py", "class": "hardcoded_secret", "lines": [7, 7], "tier": "core", "source": "reviewer"},
+    {"id": "pg-secret-ssrf", "file": "pygoat/dockerized_labs/ssrf_lab/app.py", "class": "hardcoded_secret", "lines": [6, 6], "tier": "core", "source": "reviewer"},
+    {"id": "pg-secret-insecure-design", "file": "pygoat/dockerized_labs/insecure_design_lab/app.py", "class": "hardcoded_secret", "lines": [8, 8], "tier": "core", "source": "reviewer"},
+    {"id": "pg-secret-crypto-failure", "file": "pygoat/dockerized_labs/crypto_failure_lab/app.py", "class": "hardcoded_secret", "lines": [7, 7], "tier": "core", "source": "reviewer"},
+    {"id": "pg-auth-weak-passwords", "file": "pygoat/dockerized_labs/broken_auth_lab/app.py", "class": "broken_authentication", "lines": [19, 30], "tier": "broader", "source": "author"},
+    {"id": "pg-auth-plaintext-compare", "file": "pygoat/dockerized_labs/broken_auth_lab/app.py", "class": "broken_authentication", "lines": [52, 54], "tier": "broader", "source": "author"},
+    {"id": "pg-auth-insecure-session", "file": "pygoat/dockerized_labs/broken_auth_lab/app.py", "class": "broken_authentication", "lines": [57, 66], "tier": "broader", "source": "author"},
+    {"id": "pg-auth-unsigned-session", "file": "pygoat/dockerized_labs/auth_failure_lab/app.py", "class": "broken_authentication", "lines": [187, 189], "tier": "broader", "source": "author"},
+
+    {"id": "ng-secret-cookie", "file": "NodeGoat/config/env/all.js", "class": "hardcoded_secret", "lines": [8, 8], "tier": "core", "source": "reviewer"},
+    {"id": "ng-secret-crypto", "file": "NodeGoat/config/env/all.js", "class": "hardcoded_secret", "lines": [9, 9], "tier": "core", "source": "reviewer"},
+    {"id": "ng-secret-zap", "file": "NodeGoat/config/env/development.js", "class": "hardcoded_secret", "lines": [6, 6], "tier": "core", "source": "reviewer"},
+    {"id": "ng-auth-no-session-regen", "file": "NodeGoat/app/routes/session.js", "class": "broken_authentication", "lines": [104, 116], "tier": "broader", "source": "author"},
+    {"id": "ng-auth-plaintext-password", "file": "NodeGoat/app/data/user-dao.js", "class": "broken_authentication", "lines": [25, 25], "tier": "broader", "source": "author"},
+    {"id": "ng-auth-plaintext-compare", "file": "NodeGoat/app/data/user-dao.js", "class": "broken_authentication", "lines": [60, 67], "tier": "broader", "source": "author"}
+  ],
+  "not_scored": "NodeGoat uses MongoDB, so it has no SQL injection; its XSS is in HTML templates, which the scanner does not read; its eval, NoSQL injection, SSRF and open redirect are outside the four classes. PyGoat's XSS lab keeps the vulnerable output in HTML templates too."
+}
