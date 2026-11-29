@@ -45,3 +45,4 @@ recall_after/
 recall_strict/
 backend/scripts/reset_password.py
 docs/ablation/ratings_key.csv
+ml/data/easy/
