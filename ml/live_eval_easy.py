@@ -26,7 +26,7 @@ import pandas as pd
 
 from app.ml import hybrid
 
-DATA = ROOT / "data" / "easy"
+DATA = ROOT / "ml" / "data" / "easy"
 RES = ROOT / "ml" / "results" / "easy"
 
 
