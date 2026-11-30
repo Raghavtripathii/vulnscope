@@ -45,12 +45,21 @@ class MeResponse(BaseModel):
     email: str
     is_teacher: bool
 
+class MLAssessment(BaseModel):
+    lr_probability: float
+    codebert_probability: float
+    hybrid_score: float
+    hybrid_flag: bool
+    experimental: bool = True
+
+
 class ScanResponse(BaseModel):
     scan_id: int
     language: str
     findings: list[FindingResponse]
     detectors: dict[str, str] = {}
     complete: bool = True
+    ml: Optional[MLAssessment] = None
 
 
 class ExplainRequest(BaseModel):
