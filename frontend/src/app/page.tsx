@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import FindingsList from "@/components/FindingsList";
 import IssueCard from "@/components/IssueCard";
+import MlOpinion from "@/components/MlOpinion";
 import { get, post, ApiError } from "@/lib/api";
 import type { Issue } from "@/types/learning";
 import type { Language, ScanResponse } from "@/types/scan";
@@ -129,6 +130,8 @@ export default function ScanPage() {
       {result && !needLogin && issues.length === 0 && result.findings.length === 0 && unfinished.length === 0 && (
         <p className="text-neutral-300">No issues found by the detectors.</p>
       )}
+
+      {result?.ml && <MlOpinion ml={result.ml} />}
 
       <details>
         <summary className="cursor-pointer text-sm text-neutral-400">Raw detector output</summary>
