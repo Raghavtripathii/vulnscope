@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.auth import get_current_user_id
 from app.config import settings
 from app.database import get_db
+from app.ml import hybrid
 from app.models import Finding, Scan
 from app.scanner import EXTENSION_BY_LANGUAGE, scan_with_status
 from app.schemas import FindingResponse, ScanRequest, ScanResponse
@@ -36,10 +37,14 @@ def scan_code(
     db.commit()
     db.refresh(scan)
 
+    # Optional ML second opinion. The findings above stay rule-based; this only adds a score.
+    ml = hybrid.assess(payload.code, rule_flag=bool(findings))
+
     return ScanResponse(
         scan_id=scan.id,
         language=scan.language,
         findings=[FindingResponse(**item) for item in findings],
         detectors=result.detectors,
         complete=result.complete,
+        ml=ml,
     )
