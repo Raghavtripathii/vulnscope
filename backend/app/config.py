@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
     rate_limit_enabled: bool = True
     trust_forwarded_for: bool = False
+    ml_enabled: bool = False
+    ml_models_dir: str = "/models"
 
     class Config:
         env_file = ".env"
