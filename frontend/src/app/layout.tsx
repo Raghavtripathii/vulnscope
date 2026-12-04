@@ -3,20 +3,16 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 
 export const metadata: Metadata = {
-  title: "VulnScope",
-  description: "Hybrid vulnerability detection with pedagogical feedback",
+  title: "VulnScope — See the risks. Secure the code.",
+  description: "Hybrid vulnerability detection with clear, practical security feedback.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className="bg-neutral-950 text-neutral-100 antialiased">
+      <body className="antialiased">
         <Navbar />
-        <main className="mx-auto max-w-5xl px-6 py-8">{children}</main>
+        {children}
       </body>
     </html>
   );
