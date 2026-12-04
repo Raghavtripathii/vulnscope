@@ -11,7 +11,7 @@ import type {
   ProgressResponse,
 } from "@/types/learning";
 
-export default function PracticePage() {
+function PracticeContent() {
   const [exercises, setExercises] = useState<ExerciseSummary[]>([]);
   const [progress, setProgress] = useState<ProgressResponse | null>(null);
   const [needsLogin, setNeedsLogin] = useState(false);
@@ -254,6 +254,14 @@ export default function PracticePage() {
           )}
         </section>
       </div>
+    </div>
+  );
+}
+
+export default function PracticePage() {
+  return (
+    <div className="mx-auto mb-12 mt-[100px] w-[min(1100px,calc(100%-48px))] rounded-2xl bg-[#2b0a23] p-6 text-[#f9edf0]">
+      <PracticeContent />
     </div>
   );
 }
