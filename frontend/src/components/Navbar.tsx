@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -26,8 +27,8 @@ export default function Navbar() {
       }
     }
 
-    setChecked(false);
     check();
+
     return () => {
       active = false;
     };
@@ -56,18 +57,29 @@ export default function Navbar() {
 
         {me && (
           <>
-            <Link href="/practice" className={pathname.startsWith("/practice") ? "selected" : ""}>
+            <Link
+              href="/practice"
+              className={pathname.startsWith("/practice") ? "selected" : ""}
+            >
               Practice
             </Link>
-            <Link href="/dashboard" className={pathname.startsWith("/dashboard") ? "selected" : ""}>
+            <Link
+              href="/dashboard"
+              className={pathname.startsWith("/dashboard") ? "selected" : ""}
+            >
               Dashboard
             </Link>
             {me.is_teacher && (
-              <Link href="/teacher" className={pathname.startsWith("/teacher") ? "selected" : ""}>
+              <Link
+                href="/teacher"
+                className={pathname.startsWith("/teacher") ? "selected" : ""}
+              >
                 Teacher
               </Link>
             )}
-            <span className="nav-email" title="Signed in as">{me.email}</span>
+            <span className="nav-email" title="Signed in as">
+              {me.email}
+            </span>
             <button type="button" onClick={handleLogout} className="nav-login">
               Logout
             </button>
