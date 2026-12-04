@@ -13,16 +13,24 @@ export default function Navbar() {
   const [checked, setChecked] = useState(false);
 
   useEffect(() => {
+    let active = true;
+
     async function check() {
       try {
-        setMe(await get<Me>("/auth/me"));
+        const currentUser = await get<Me>("/auth/me");
+        if (active) setMe(currentUser);
       } catch {
-        setMe(null);
+        if (active) setMe(null);
       } finally {
-        setChecked(true);
+        if (active) setChecked(true);
       }
     }
+
+    setChecked(false);
     check();
+    return () => {
+      active = false;
+    };
   }, [pathname]);
 
   async function handleLogout() {
@@ -35,41 +43,43 @@ export default function Navbar() {
   }
 
   return (
-    <nav className="flex items-center justify-between border-b border-neutral-800 px-6 py-4">
-      <Link href="/" className="text-lg font-bold">
+    <nav className="app-nav" aria-label="Main navigation">
+      <Link href="/" className="app-brand" aria-label="VulnScope scan page">
+        <span className="app-brand-mark" aria-hidden="true">&lt;/&gt;</span>
         VulnScope
       </Link>
-      <div className="flex gap-4 text-sm">
-        <Link href="/" className="hover:underline">
+
+      <div className="app-nav-links">
+        <Link href="/" className={pathname === "/" ? "selected" : ""}>
           Scan
         </Link>
+
         {me && (
           <>
-            <Link href="/practice" className="hover:underline">
+            <Link href="/practice" className={pathname.startsWith("/practice") ? "selected" : ""}>
               Practice
             </Link>
-            <Link href="/dashboard" className="hover:underline">
+            <Link href="/dashboard" className={pathname.startsWith("/dashboard") ? "selected" : ""}>
               Dashboard
             </Link>
             {me.is_teacher && (
-              <Link href="/teacher" className="hover:underline">
+              <Link href="/teacher" className={pathname.startsWith("/teacher") ? "selected" : ""}>
                 Teacher
               </Link>
             )}
-            <span className="text-neutral-400" title="Signed in as">
-              {me.email}
-            </span>
-            <button onClick={handleLogout} className="hover:underline">
+            <span className="nav-email" title="Signed in as">{me.email}</span>
+            <button type="button" onClick={handleLogout} className="nav-login">
               Logout
             </button>
           </>
         )}
+
         {checked && !me && (
           <>
-            <Link href="/login" className="hover:underline">
+            <Link href="/login" className={pathname === "/login" ? "selected" : ""}>
               Login
             </Link>
-            <Link href="/register" className="hover:underline">
+            <Link href="/register" className="nav-register">
               Register
             </Link>
           </>
