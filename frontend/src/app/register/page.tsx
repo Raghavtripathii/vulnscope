@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { post, ApiError } from "@/lib/api";
 import type { RegisterPayload, User } from "@/types/auth";
+import ScenicHeader from "@/components/ScenicHeader";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -13,48 +15,38 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
-    try {
-      const payload: RegisterPayload = { email, password };
-      await post<User>("/auth/register", payload);
-      router.push("/");
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Something went wrong");
-    } finally {
-      setLoading(false);
-    }
+    e.preventDefault(); setLoading(true); setError(null);
+    try { const payload: RegisterPayload = { email, password }; await post<User>("/auth/register", payload); router.push("/"); }
+    catch (err) { setError(err instanceof ApiError ? err.message : "Something went wrong"); }
+    finally { setLoading(false); }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mx-auto flex max-w-sm flex-col gap-4">
-      <h1 className="text-2xl font-bold">Register</h1>
-      <input
-        type="email"
-        placeholder="Email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        required
-        className="rounded border border-neutral-700 bg-neutral-900 px-3 py-2"
-      />
-      <input
-        type="password"
-        placeholder="Password (min 8 characters)"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        required
-        minLength={8}
-        className="rounded border border-neutral-700 bg-neutral-900 px-3 py-2"
-      />
-      {error && <p className="text-red-400">{error}</p>}
-      <button
-        type="submit"
-        disabled={loading}
-        className="rounded bg-blue-600 px-4 py-2 font-semibold disabled:opacity-50"
-      >
-        {loading ? "Creating account..." : "Register"}
-      </button>
-    </form>
+    <main className="scenic-page auth-page">
+      <section className="scenic-card auth-scene">
+        <div className="scenic-art" aria-hidden="true" />
+        <div className="scenic-overlay" aria-hidden="true" />
+        <ScenicHeader active="register" />
+        <div className="auth-content register-content">
+          <div className="auth-intro">
+            <p className="scene-kicker">START WITH A SAFER FOUNDATION</p>
+            <h1>Make your<br /><em>code safer.</em></h1>
+            <p>Create your workspace and turn security checks into a part of your workflow.</p>
+            <div className="auth-benefits"><span>✦ Scan code for vulnerabilities</span><span>✦ Understand findings clearly</span><span>✦ Track your security progress</span></div>
+          </div>
+          <form onSubmit={handleSubmit} className="auth-form">
+            <div className="auth-form-heading"><span className="form-mark">✦</span><div><h2>Create your account</h2><p>It only takes a minute to get started</p></div></div>
+            <label htmlFor="email">Email address</label>
+            <input id="email" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            <label htmlFor="password">Create password</label>
+            <input id="password" type="password" placeholder="At least 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
+            {error && <p className="auth-error">{error}</p>}
+            <button type="submit" disabled={loading}>{loading ? "Creating account…" : "Create account"}<span>↗</span></button>
+            <p className="auth-switch">Already have an account? <Link href="/login">Sign in</Link></p>
+          </form>
+        </div>
+        <div className="scene-footer"><span>VULNSCOPE / JOIN THE COMMUNITY</span><span>SECURITY STARTS HERE</span></div>
+      </section>
+    </main>
   );
 }
