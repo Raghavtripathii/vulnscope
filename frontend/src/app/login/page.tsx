@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { post, ApiError } from "@/lib/api";
 import type { LoginPayload, User } from "@/types/auth";
+import ScenicHeader from "@/components/ScenicHeader";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -13,47 +15,37 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
-    try {
-      const payload: LoginPayload = { email, password };
-      await post<User>("/auth/login", payload);
-      router.push("/");
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Something went wrong");
-    } finally {
-      setLoading(false);
-    }
+    e.preventDefault(); setLoading(true); setError(null);
+    try { const payload: LoginPayload = { email, password }; await post<User>("/auth/login", payload); router.push("/"); }
+    catch (err) { setError(err instanceof ApiError ? err.message : "Something went wrong"); }
+    finally { setLoading(false); }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mx-auto flex max-w-sm flex-col gap-4">
-      <h1 className="text-2xl font-bold">Login</h1>
-      <input
-        type="email"
-        placeholder="Email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        required
-        className="rounded border border-neutral-700 bg-neutral-900 px-3 py-2"
-      />
-      <input
-        type="password"
-        placeholder="Password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        required
-        className="rounded border border-neutral-700 bg-neutral-900 px-3 py-2"
-      />
-      {error && <p className="text-red-400">{error}</p>}
-      <button
-        type="submit"
-        disabled={loading}
-        className="rounded bg-blue-600 px-4 py-2 font-semibold disabled:opacity-50"
-      >
-        {loading ? "Logging in..." : "Login"}
-      </button>
-    </form>
+    <main className="scenic-page auth-page">
+      <section className="scenic-card auth-scene">
+        <div className="scenic-art" aria-hidden="true" />
+        <div className="scenic-overlay" aria-hidden="true" />
+        <ScenicHeader active="login" />
+        <div className="auth-content">
+          <div className="auth-intro">
+            <p className="scene-kicker">YOUR CODE. YOUR SECURITY.</p>
+            <h1>Welcome<br /><em>back.</em></h1>
+            <p>Pick up where you left off. Your next secure release starts here.</p>
+          </div>
+          <form onSubmit={handleSubmit} className="auth-form">
+            <div className="auth-form-heading"><span className="form-mark">&lt;/&gt;</span><div><h2>Sign in to VulnScope</h2><p>Access your scans and security insights</p></div></div>
+            <label htmlFor="email">Email address</label>
+            <input id="email" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            <label htmlFor="password">Password</label>
+            <input id="password" type="password" placeholder="Enter your password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            {error && <p className="auth-error">{error}</p>}
+            <button type="submit" disabled={loading}>{loading ? "Signing in…" : "Sign in securely"}<span>↗</span></button>
+            <p className="auth-switch">New to VulnScope? <Link href="/register">Create an account</Link></p>
+          </form>
+        </div>
+        <div className="scene-footer"><span>VULNSCOPE / ACCESS PORTAL</span><span>BUILT FOR SAFER CODE</span></div>
+      </section>
+    </main>
   );
 }
