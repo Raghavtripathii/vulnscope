@@ -15,6 +15,8 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
+      // ngrok's free plan shows a warning page to browser-like requests; this skips it.
+      ...(API_URL === "/api" ? { "ngrok-skip-browser-warning": "1" } : {}),
       ...options.headers,
     },
   });
