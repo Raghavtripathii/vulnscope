@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { post, ApiError } from "@/lib/api";
 import type { LoginPayload, User } from "@/types/auth";
-import ScenicHeader from "@/components/ScenicHeader";
+import Navbar from "@/components/Navbar";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -26,7 +26,7 @@ export default function LoginPage() {
       <section className="scenic-card auth-scene">
         <div className="scenic-art" aria-hidden="true" />
         <div className="scenic-overlay" aria-hidden="true" />
-        <ScenicHeader active="login" />
+        <Navbar variant="scenic" />
         <div className="auth-content">
           <div className="auth-intro">
             <p className="scene-kicker">YOUR CODE. YOUR SECURITY.</p>
