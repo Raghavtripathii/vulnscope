@@ -19,7 +19,6 @@ services:
         required: false
     environment:
       DATABASE_URL: postgresql+psycopg://vulnscope:vulnscope@db:5432/vulnscope
-      JWT_SECRET_KEY: dev-secret-change-me-later
       ML_ENABLED: ${ML_ENABLED:-false}
       ML_MODELS_DIR: /models
     volumes:
