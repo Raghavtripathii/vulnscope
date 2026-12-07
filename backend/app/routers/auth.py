@@ -7,6 +7,7 @@ from app.auth import (
     hash_password,
     verify_password,
 )
+from app.config import settings
 from app.database import get_db
 from app.models import User
 from app.routers.explain import require_user_id
@@ -24,6 +25,7 @@ def _set_auth_cookie(response: Response, user_id: int) -> None:
         key=COOKIE_NAME,
         value=token,
         httponly=True,
+        secure=settings.cookie_secure,
         samesite="lax",
         max_age=COOKIE_MAX_AGE_SECONDS,
     )
