@@ -48,3 +48,5 @@ docs/ablation/ratings_key.csv
 ml/data/easy/
 
 pilot-private/
+# database backups
+*.dump
