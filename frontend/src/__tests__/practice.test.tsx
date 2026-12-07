@@ -47,12 +47,9 @@ const detail = {
   hint: "Read it from the environment.",
 };
 
-const progress = { exercises_total: 2, exercises_completed: 1, by_class: [], exercises: [] };
-
 function serve() {
   get.mockImplementation(async (path: string) => {
     if (path === "/exercises") return exercises;
-    if (path === "/me/progress") return progress;
     if (path === "/exercises/secret-py-api-key") return detail;
     throw new Error(`unexpected ${path}`);
   });
@@ -60,7 +57,7 @@ function serve() {
 
 async function openSecretExercise() {
   render(<PracticePage />);
-  await userEvent.click(await screen.findByText("Remove the payment key from the source"));
+  // the first unfinished exercise opens by itself
   await screen.findByText("A payment key is typed into the file.");
 }
 
@@ -81,10 +78,33 @@ describe("PracticePage", () => {
   it("lists exercises by class with progress and ticks", async () => {
     serve();
     render(<PracticePage />);
-    expect(await screen.findByText("1 of 2 completed")).toBeInTheDocument();
-    expect(screen.getByText(/SQL injection · 1\/1/)).toBeInTheDocument();
-    expect(screen.getByText(/Hardcoded secret · 0\/1/)).toBeInTheDocument();
-    expect(screen.getByText("✓")).toBeInTheDocument();
+    expect(await screen.findByText("1 of 2 done")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /SQL injection.*1 \/ 1/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Hardcoded secret.*0 \/ 1/ })).toBeInTheDocument();
+    // the group of the open exercise is expanded; the other one opens on click
+    await userEvent.click(screen.getByRole("button", { name: /SQL injection.*1 \/ 1/ }));
+    expect(screen.getByLabelText("Completed")).toBeInTheDocument();
+  });
+
+  it("opens the first unfinished exercise by default instead of an empty screen", async () => {
+    serve();
+    render(<PracticePage />);
+    expect(await screen.findByText("A payment key is typed into the file.")).toBeInTheDocument();
+    expect(screen.getByLabelText("code")).toHaveValue('KEY = "sk_live_123"');
+    expect(screen.queryByText(/Pick an exercise/)).not.toBeInTheDocument();
+  });
+
+  it("opens the exercise named in the link", async () => {
+    serve();
+    window.history.pushState({}, "", "/practice?ex=sqli-py-login");
+    get.mockImplementation(async (path: string) => {
+      if (path === "/exercises") return exercises;
+      if (path === "/exercises/sqli-py-login") return { ...exercises[0], scenario: "Build the query safely.", vulnerable_code: "q = 1", hint: "h" };
+      throw new Error(`unexpected ${path}`);
+    });
+    render(<PracticePage />);
+    expect(await screen.findByText("Build the query safely.")).toBeInTheDocument();
+    window.history.pushState({}, "", "/");
   });
 
   it("opens an exercise with its vulnerable code and a hint on request", async () => {
@@ -108,7 +128,7 @@ describe("PracticePage", () => {
     const editor = screen.getByLabelText("code");
     await userEvent.clear(editor);
     await userEvent.type(editor, "fixed");
-    await userEvent.click(screen.getByRole("button", { name: "Submit fix" }));
+    await userEvent.click(screen.getByRole("button", { name: "Check my fix" }));
 
     expect(post).toHaveBeenCalledWith("/exercises/secret-py-api-key/attempt", { code: "fixed" });
     expect(await screen.findByText(/Passed\./)).toBeInTheDocument();
@@ -124,7 +144,7 @@ describe("PracticePage", () => {
       reference_fix: null,
     });
     await openSecretExercise();
-    await userEvent.click(screen.getByRole("button", { name: "Submit fix" }));
+    await userEvent.click(screen.getByRole("button", { name: "Check my fix" }));
     expect(await screen.findByText(/Not yet/)).toBeInTheDocument();
     expect(screen.getByText(/Hardcoded secret on line 1/)).toBeInTheDocument();
   });
@@ -134,7 +154,7 @@ describe("PracticePage", () => {
     const { ApiError } = await import("@/lib/api");
     post.mockRejectedValue(new ApiError(503, "could not check"));
     await openSecretExercise();
-    await userEvent.click(screen.getByRole("button", { name: "Submit fix" }));
+    await userEvent.click(screen.getByRole("button", { name: "Check my fix" }));
     expect(await screen.findByText(/Nothing was recorded/)).toBeInTheDocument();
   });
 });
