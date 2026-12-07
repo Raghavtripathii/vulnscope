@@ -1,5 +1,5 @@
-
 import Link from "next/link";
+import Navbar from "@/components/Navbar";
 
 const features = [
   { icon: "ϟ", title: "Fast Scanning", detail: "Analyze code in seconds" },
@@ -15,24 +15,7 @@ export default function HomePage() {
         <div className="hero-art" aria-hidden="true" />
         <div className="hero-shade" aria-hidden="true" />
 
-        <header className="hero-nav">
-          <Link href="/" className="brand">
-            <span className="brand-mark">&lt;/&gt;</span>
-            <span>VulnScope</span>
-          </Link>
-
-          <nav className="hero-links" aria-label="Main navigation">
-            <Link className="active" href="/">Home</Link>
-            <Link href="/scan">Scan</Link>
-            <Link href="/dashboard">Dashboard</Link>
-            <Link href="/practice">Practice</Link>
-            <a href="#features">Features</a>
-          </nav>
-
-          <Link className="nav-cta" href="/login">
-            Sign In <span>↗</span>
-          </Link>
-        </header>
+        <Navbar variant="scenic" />
 
         <div className="hero-content">
           <p className="eyebrow">
