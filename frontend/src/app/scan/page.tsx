@@ -9,7 +9,7 @@ import MlOpinion from "@/components/MlOpinion";
 import { get, post, ApiError } from "@/lib/api";
 import type { Issue } from "@/types/learning";
 import type { Language, ScanResponse } from "@/types/scan";
-import ScenicHeader from "@/components/ScenicHeader";
+import Navbar from "@/components/Navbar";
 
 const CodeEditor = dynamic(() => import("@/components/CodeEditor"), { ssr: false });
 
@@ -70,7 +70,7 @@ export default function ScanPage() {
       <section className="scenic-card scan-scene">
         <div className="scenic-art" aria-hidden="true" />
         <div className="scenic-overlay scan-overlay" aria-hidden="true" />
-        <ScenicHeader active="scan" />
+        <Navbar variant="scenic" />
         <div className="scan-content">
           <div className="scan-heading-row">
             <div>
@@ -84,11 +84,14 @@ export default function ScanPage() {
             </div>
           </div>
           <div className="editor-shell">
-            <div className="editor-topbar"><span><i /> <i /> <i /></span><span>{language === "python" ? "main.py" : "main.js"}</span><span>VULNSCOPE EDITOR</span></div>
+            <div className="editor-topbar">
+              <span className="editor-dots"><i /> <i /> <i /></span>
+              <span className="editor-file">{language === "python" ? "main.py" : "main.js"}</span>
+              <button onClick={handleScan} disabled={loading} className="editor-run" aria-label="Run security scan"><span aria-hidden="true">▶</span>{loading ? "Scanning…" : "Run scan"}</button>
+            </div>
             <CodeEditor value={code} language={language} onChange={setCode} />
           </div>
           <div className="scan-actions-row">
-            <button onClick={handleScan} disabled={loading} className="scan-submit"><span>▶</span>{loading ? "Scanning your code…" : "Run security scan"}</button>
             <span className="scan-assurance"><b /> Your code is analyzed by multiple security checks</span>
           </div>
           {error && <p className="scan-alert error-alert">{error}</p>}

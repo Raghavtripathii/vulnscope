@@ -1,19 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import CodeEditor from "@/components/CodeEditor";
 import { ApiError, get, post } from "@/lib/api";
-import type {
-  AttemptResponse,
-  ExerciseDetail,
-  ExerciseSummary,
-  ProgressResponse,
-} from "@/types/learning";
+import type { AttemptResponse, ExerciseDetail, ExerciseSummary } from "@/types/learning";
+
+function StatusIcon({ state }: { state: "done" | "current" | "todo" }) {
+  if (state === "done") {
+    return (
+      <span className="ex-icon ex-icon--done" aria-label="Completed" role="img">
+        ✓
+      </span>
+    );
+  }
+  return <span className={`ex-icon ex-icon--${state}`} aria-label={state === "current" ? "Open now" : "Not done yet"} role="img" />;
+}
 
 function PracticeContent() {
   const [exercises, setExercises] = useState<ExerciseSummary[]>([]);
-  const [progress, setProgress] = useState<ProgressResponse | null>(null);
   const [needsLogin, setNeedsLogin] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -23,57 +28,80 @@ function PracticeContent() {
   const [showHint, setShowHint] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<AttemptResponse | null>(null);
+  const [flaggedLine, setFlaggedLine] = useState<number | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const opened = useRef(false);
 
   const refresh = useCallback(async () => {
     try {
-      const [list, prog] = await Promise.all([
-        get<ExerciseSummary[]>("/exercises"),
-        get<ProgressResponse>("/me/progress"),
-      ]);
+      const list = await get<ExerciseSummary[]>("/exercises");
       setExercises(list);
-      setProgress(prog);
       setNeedsLogin(false);
       setLoadError(null);
+      return list;
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         setNeedsLogin(true);
       } else {
         setLoadError(err instanceof ApiError ? err.message : "Could not load exercises");
       }
+      return null;
     } finally {
       setLoaded(true);
     }
   }, []);
 
-  useEffect(() => {
-    async function init() {
-      await refresh();
-    }
-    init();
-  }, [refresh]);
-
-  async function openExercise(id: string) {
+  const openExercise = useCallback(async (id: string) => {
     setResult(null);
+    setFlaggedLine(null);
     setSubmitError(null);
     setShowHint(false);
     try {
       const detail = await get<ExerciseDetail>(`/exercises/${id}`);
       setSelected(detail);
       setCode(detail.vulnerable_code);
+      // keep the group of the open exercise expanded
+      setCollapsed((prev) => {
+        if (!prev.has(detail.vulnerability_class)) return prev;
+        const next = new Set(prev);
+        next.delete(detail.vulnerability_class);
+        return next;
+      });
     } catch (err) {
       setSubmitError(err instanceof ApiError ? err.message : "Could not open the exercise");
     }
-  }
+  }, []);
+
+  useEffect(() => {
+    async function init() {
+      const list = await refresh();
+      if (!list || list.length === 0 || opened.current) return;
+      opened.current = true;
+      // Open the exercise named in the link (?ex=...), else the first unfinished one.
+      const wanted = new URLSearchParams(window.location.search).get("ex");
+      const target =
+        list.find((e) => e.id === wanted) ?? list.find((e) => !e.completed) ?? list[0];
+      const open = target.vulnerability_class;
+      setCollapsed(new Set(list.map((e) => e.vulnerability_class).filter((c) => c !== open)));
+      await openExercise(target.id);
+    }
+    init();
+  }, [refresh, openExercise]);
 
   async function handleSubmit() {
     if (!selected) return;
     setSubmitting(true);
     setSubmitError(null);
     setResult(null);
+    setFlaggedLine(null);
     try {
       const outcome = await post<AttemptResponse>(`/exercises/${selected.id}/attempt`, { code });
       setResult(outcome);
+      if (!outcome.passed) {
+        const first = outcome.remaining.find((r) => r.line_number !== null);
+        setFlaggedLine(first?.line_number ?? null);
+      }
       refresh();
     } catch (err) {
       if (err instanceof ApiError && err.status === 503) {
@@ -88,17 +116,26 @@ function PracticeContent() {
     }
   }
 
+  function toggle(cls: string) {
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      if (next.has(cls)) next.delete(cls);
+      else next.add(cls);
+      return next;
+    });
+  }
+
   if (!loaded) {
-    return <p className="text-neutral-400">Loading exercises…</p>;
+    return <p className="muted">Loading exercises…</p>;
   }
 
   if (needsLogin) {
     return (
-      <div>
-        <h1 className="text-2xl font-bold">Practice</h1>
-        <p className="mt-4 text-neutral-300">
+      <div className="card">
+        <h1 className="text-3xl font-black">Practice</h1>
+        <p className="muted mt-3">
           Please{" "}
-          <Link href="/login" className="underline">
+          <Link href="/login" className="page-link">
             log in
           </Link>{" "}
           to practice. Your progress is saved to your account.
@@ -110,136 +147,157 @@ function PracticeContent() {
   if (loadError) {
     return (
       <div>
-        <h1 className="text-2xl font-bold">Practice</h1>
-        <p className="mt-4 rounded border border-red-500 bg-red-950 p-3 text-red-200">{loadError}</p>
+        <h1 className="mb-4 text-3xl font-black">Practice</h1>
+        <p className="notice notice-error">{loadError}</p>
       </div>
     );
   }
 
+  // Counts and the total all come from the same list, so they can never disagree.
   const classes = Array.from(new Set(exercises.map((e) => e.vulnerability_class)));
+  const doneTotal = exercises.filter((e) => e.completed).length;
+  const ext = selected?.language === "python" ? "py" : "js";
 
   return (
-    <div>
-      <div className="flex items-end justify-between">
-        <h1 className="text-2xl font-bold">Practice</h1>
-        {progress && (
-          <p className="text-sm text-neutral-400">
-            {progress.exercises_completed} of {progress.exercises_total} completed
-          </p>
-        )}
-      </div>
+    <div className="practice-grid">
+      <aside className="practice-side" aria-label="Exercises">
+        <h1>Practice</h1>
+        <div className="side-progress">
+          <span>Your progress</span>
+          <strong>
+            {doneTotal} of {exercises.length} done
+          </strong>
+        </div>
+        <div className="bar side-bar" aria-hidden="true">
+          <span style={{ width: `${exercises.length ? (doneTotal / exercises.length) * 100 : 0}%` }} />
+        </div>
 
-      <div className="mt-6 grid gap-6 md:grid-cols-[260px_1fr]">
-        <aside className="space-y-5">
-          {classes.map((cls) => {
-            const items = exercises.filter((e) => e.vulnerability_class === cls);
-            const done = items.filter((e) => e.completed).length;
-            return (
-              <div key={cls}>
-                <h2 className="text-xs font-semibold uppercase tracking-wide text-neutral-400">
-                  {items[0].label} · {done}/{items.length}
-                </h2>
-                <ul className="mt-2 space-y-1">
-                  {items.map((e) => (
-                    <li key={e.id}>
-                      <button
-                        onClick={() => openExercise(e.id)}
-                        className={`w-full rounded px-3 py-2 text-left text-sm hover:bg-neutral-800 ${
-                          selected?.id === e.id ? "bg-neutral-800" : ""
-                        }`}
-                      >
-                        <span className="mr-2">{e.completed ? "✓" : "○"}</span>
-                        {e.title}
-                        <span className="ml-2 text-xs text-neutral-500">
-                          {e.language === "python" ? "Py" : "JS"}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
+        {classes.map((cls) => {
+          const items = exercises.filter((e) => e.vulnerability_class === cls);
+          const done = items.filter((e) => e.completed).length;
+          const isOpen = !collapsed.has(cls);
+          return (
+            <div key={cls} className="side-group">
+              <button
+                type="button"
+                className="side-group-head"
+                aria-expanded={isOpen}
+                onClick={() => toggle(cls)}
+              >
+                <span>{items[0].label}</span>
+                <span>
+                  {done} / {items.length} <i aria-hidden="true">{isOpen ? "▴" : "▾"}</i>
+                </span>
+              </button>
+              {isOpen && (
+                <ul>
+                  {items.map((e) => {
+                    const state = e.completed ? "done" : selected?.id === e.id ? "current" : "todo";
+                    return (
+                      <li key={e.id}>
+                        <button
+                          type="button"
+                          onClick={() => openExercise(e.id)}
+                          className={`side-item${selected?.id === e.id ? " side-item--on" : ""}`}
+                          aria-current={selected?.id === e.id ? "true" : undefined}
+                        >
+                          <StatusIcon state={state} />
+                          <span className="side-item-title">{e.title}</span>
+                          <span className="side-lang">{e.language === "python" ? "PY" : "JS"}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
+              )}
+            </div>
+          );
+        })}
+      </aside>
+
+      <section className="practice-main">
+        {!selected && !submitError && <p className="card muted">Loading the first exercise…</p>}
+        {!selected && submitError && <p className="notice notice-error">{submitError}</p>}
+
+        {selected && (
+          <>
+            <div className="card">
+              <div className="flex flex-wrap gap-2">
+                <span className="pill pill-class">{selected.label}</span>
+                <span className="pill pill-lang">{selected.language === "python" ? "Python" : "JavaScript"}</span>
               </div>
-            );
-          })}
-        </aside>
+              <h2 className="mt-3 text-3xl font-black tracking-tight">{selected.title}</h2>
+              <p className="muted mt-2">{selected.scenario}</p>
+            </div>
 
-        <section>
-          {!selected && (
-            <p className="text-neutral-400">
-              Pick an exercise on the left. Each one gives you vulnerable code. Fix it, then submit.
-              The checker scans your code again and passes you when the problem is gone.
-            </p>
-          )}
-
-          {selected && (
-            <div className="space-y-4">
-              <div>
-                <h2 className="text-xl font-semibold">{selected.title}</h2>
-                <p className="mt-1 text-sm text-neutral-400">
-                  {selected.label} · {selected.language === "python" ? "Python" : "JavaScript"}
-                </p>
-                <p className="mt-3 text-neutral-200">{selected.scenario}</p>
+            <div className="practice-editor">
+              <div className="practice-editor-bar">
+                <span>solution.{ext}</span>
+                {flaggedLine !== null && <span className="flag-note">Line {flaggedLine} flagged</span>}
               </div>
-
-              <CodeEditor value={code} language={selected.language} onChange={setCode} />
-
-              <div className="flex flex-wrap gap-3">
+              <CodeEditor
+                value={code}
+                language={selected.language}
+                onChange={setCode}
+                highlightLine={flaggedLine}
+                height="min(22rem, 60vh)"
+              />
+              <div className="practice-actions">
+                <div className="flex flex-wrap gap-3">
+                  <button type="button" onClick={() => setShowHint((v) => !v)} className="btn btn-ghost-dark">
+                    {showHint ? "Hide hint" : "Show hint"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCode(selected.vulnerable_code);
+                      setResult(null);
+                      setFlaggedLine(null);
+                    }}
+                    className="btn btn-ghost-dark"
+                  >
+                    Reset code
+                  </button>
+                </div>
                 <button
+                  type="button"
                   onClick={handleSubmit}
                   disabled={submitting || code.trim() === ""}
-                  className="rounded bg-blue-600 px-5 py-2 font-semibold hover:bg-blue-500 disabled:opacity-50"
+                  className="btn btn-peach"
                 >
-                  {submitting ? "Checking…" : "Submit fix"}
-                </button>
-                <button
-                  onClick={() => setShowHint((v) => !v)}
-                  className="rounded border border-neutral-700 px-4 py-2 text-sm hover:bg-neutral-800"
-                >
-                  {showHint ? "Hide hint" : "Show hint"}
-                </button>
-                <button
-                  onClick={() => {
-                    setCode(selected.vulnerable_code);
-                    setResult(null);
-                  }}
-                  className="rounded border border-neutral-700 px-4 py-2 text-sm hover:bg-neutral-800"
-                >
-                  Reset code
+                  {submitting ? "Checking…" : "Check my fix"}
                 </button>
               </div>
+            </div>
 
-              {showHint && (
-                <p className="rounded border border-neutral-700 bg-neutral-900 p-3 text-sm text-neutral-200">
-                  {selected.hint}
-                </p>
-              )}
+            {showHint && <p className="notice notice-info">{selected.hint}</p>}
 
-              {submitError && (
-                <p className="rounded border border-red-500 bg-red-950 p-3 text-sm text-red-200">
-                  {submitError}
-                </p>
-              )}
+            {submitError && <p className="notice notice-error">{submitError}</p>}
 
-              {result && result.passed && (
-                <div className="rounded border border-green-500 bg-green-950 p-4 text-green-100">
-                  <p className="font-semibold">Passed. The scanners no longer flag this problem.</p>
-                  <p className="mt-1 text-xs opacity-80">
-                    Passing means no scanner reports this issue any more. It does not prove the code
-                    is perfectly safe.
+            {result && result.passed && (
+              <div className="result result--pass" role="status">
+                <span className="result-icon" aria-hidden="true">✓</span>
+                <div className="min-w-0">
+                  <p className="result-title">Passed. The scanners no longer flag this problem.</p>
+                  <p className="muted mt-1 text-sm">
+                    Passing means no scanner reports this issue any more. It does not prove the code is
+                    perfectly safe.
                   </p>
                   {result.reference_fix && (
                     <>
-                      <p className="mt-3 text-sm font-semibold">One reference solution</p>
-                      <pre className="mt-1 overflow-x-auto rounded bg-black/40 p-3 text-sm">
-                        {result.reference_fix}
-                      </pre>
+                      <p className="mt-4 text-sm font-bold">One reference solution</p>
+                      <pre className="result-code">{result.reference_fix}</pre>
                     </>
                   )}
                 </div>
-              )}
+              </div>
+            )}
 
-              {result && !result.passed && (
-                <div className="rounded border border-yellow-500 bg-yellow-950 p-4 text-yellow-100">
-                  <p className="font-semibold">Not yet. The scanners still report:</p>
+            {result && !result.passed && (
+              <div className="result result--fail" role="status">
+                <span className="result-icon" aria-hidden="true">!</span>
+                <div>
+                  <p className="result-title">Not yet. The scanners still report:</p>
                   <ul className="mt-2 list-disc pl-5 text-sm">
                     {result.remaining.map((r, i) => (
                       <li key={i}>
@@ -249,19 +307,19 @@ function PracticeContent() {
                     ))}
                   </ul>
                 </div>
-              )}
-            </div>
-          )}
-        </section>
-      </div>
+              </div>
+            )}
+          </>
+        )}
+      </section>
     </div>
   );
 }
 
 export default function PracticePage() {
   return (
-    <div className="mx-auto mb-12 mt-[100px] w-[min(1100px,calc(100%-48px))] rounded-2xl bg-[#2b0a23] p-6 text-[#f9edf0]">
+    <main className="page-shell">
       <PracticeContent />
-    </div>
+    </main>
   );
 }

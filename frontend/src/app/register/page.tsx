@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { post, ApiError } from "@/lib/api";
 import type { RegisterPayload, User } from "@/types/auth";
-import ScenicHeader from "@/components/ScenicHeader";
+import Navbar from "@/components/Navbar";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -26,7 +26,7 @@ export default function RegisterPage() {
       <section className="scenic-card auth-scene">
         <div className="scenic-art" aria-hidden="true" />
         <div className="scenic-overlay" aria-hidden="true" />
-        <ScenicHeader active="register" />
+        <Navbar variant="scenic" />
         <div className="auth-content register-content">
           <div className="auth-intro">
             <p className="scene-kicker">START WITH A SAFER FOUNDATION</p>
