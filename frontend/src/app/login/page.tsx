@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { post, ApiError } from "@/lib/api";
 import type { LoginPayload, User } from "@/types/auth";
 import Navbar from "@/components/Navbar";
+import PasswordInput from "@/components/PasswordInput";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -38,7 +39,7 @@ export default function LoginPage() {
             <label htmlFor="email">Email address</label>
             <input id="email" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
             <label htmlFor="password">Password</label>
-            <input id="password" type="password" placeholder="Enter your password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <PasswordInput id="password" value={password} onChange={setPassword} placeholder="Enter your password" autoComplete="current-password" />
             {error && <p className="auth-error">{error}</p>}
             <button type="submit" disabled={loading}>{loading ? "Signing in…" : "Sign in securely"}<span>↗</span></button>
             <p className="auth-switch">New to VulnScope? <Link href="/register">Create an account</Link></p>
