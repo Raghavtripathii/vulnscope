@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { post, ApiError } from "@/lib/api";
 import type { RegisterPayload, User } from "@/types/auth";
 import Navbar from "@/components/Navbar";
+import PasswordInput from "@/components/PasswordInput";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -39,7 +40,7 @@ export default function RegisterPage() {
             <label htmlFor="email">Email address</label>
             <input id="email" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
             <label htmlFor="password">Create password</label>
-            <input id="password" type="password" placeholder="At least 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
+            <PasswordInput id="password" value={password} onChange={setPassword} placeholder="At least 8 characters" minLength={8} autoComplete="new-password" />
             {error && <p className="auth-error">{error}</p>}
             <button type="submit" disabled={loading}>{loading ? "Creating account…" : "Create account"}<span>↗</span></button>
             <p className="auth-switch">Already have an account? <Link href="/login">Sign in</Link></p>
