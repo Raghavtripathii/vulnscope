@@ -13,6 +13,13 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // In production the browser talks only to the website's own domain.
+  // Requests to /api/... are forwarded to the backend, so login cookies stay first-party.
+  async rewrites() {
+    const backend = process.env.BACKEND_URL;
+    if (!backend) return [];
+    return [{ source: "/api/:path*", destination: `${backend}/:path*` }];
+  },
 };
 
 export default nextConfig;
