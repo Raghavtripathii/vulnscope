@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VulnScope frontend
 
-## Getting Started
+Next.js 16 app (App Router) with React 19, TypeScript and Tailwind CSS 4. It contains the scanner, the practice area and the dashboards.
 
-First, run the development server:
+## Run it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>. The backend must be running at <http://localhost:8000> (see the [root README](../README.md#run-it-locally)).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build` / `npm start` | Production build and server |
+| `npm run lint` | ESLint |
+| `npx tsc --noEmit` | Type check |
+| `npm test` | Vitest and Testing Library tests |
 
-## Learn More
+## Pages
 
-To learn more about Next.js, take a look at the following resources:
+| Route | Page |
+|---|---|
+| `/` | Home |
+| `/scan` | Code editor, language switch, findings and *Explain this issue* |
+| `/practice` | Exercise list, editor and *Check my fix* |
+| `/dashboard` | Statistics, repeated mistakes and recommendations |
+| `/teacher` | Class overview (teacher accounts only) |
+| `/login`, `/register` | Accounts, with a show/hide password button |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Configuration
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Variable | Meaning |
+|---|---|
+| `NEXT_PUBLIC_API_URL` | Where the browser sends API calls. Default `http://localhost:8000`. Set it to `/api` when the site proxies to the backend. |
+| `BACKEND_URL` | Build-time only. When set, `next.config.ts` forwards `/api/*` to this address so login cookies stay first-party. |
 
-## Deploy on Vercel
+## Structure
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+src/
+├── app/            pages, global styles and design tokens (globals.css)
+├── components/     Navbar, CodeEditor (Monaco), PasswordInput
+├── lib/            API client, severity helpers, user helpers
+└── __tests__/      component and page tests
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Fonts (Archivo, Inter, JetBrains Mono) are loaded with `next/font`, so the first build needs internet access.
