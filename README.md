@@ -15,7 +15,7 @@ A web platform that scans Python and JavaScript code for security problems, expl
 
 [**Live demo**](https://vulnscope-one.vercel.app) · [Run it locally](#run-it-locally) · [How it works](#how-it-works) · [Results](#results-and-honest-limits) · [Documentation](#documentation)
 
-<img src="docs/screenshots/home.png" alt="VulnScope home page" width="900">
+<img src="docs/screenshots/home.jpeg" alt="VulnScope home page" width="900">
 
 </div>
 
@@ -47,11 +47,11 @@ VulnScope puts the two together:
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/scan.png" alt="Scan page with the code editor"><br><sub><b>Scan.</b> Paste code, pick the language, press Run scan.</sub></td>
-    <td width="50%"><img src="docs/screenshots/practice.png" alt="Practice page with exercise list and editor"><br><sub><b>Practice.</b> Fix the code and let the detectors check it.</sub></td>
+    <td width="50%"><img src="docs/screenshots/scan.jpeg" alt="Scan page with the code editor"><br><sub><b>Scan.</b> Paste code, pick the language, press Run scan.</sub></td>
+    <td width="50%"><img src="docs/screenshots/practice.jpeg" alt="Practice page with exercise list and editor"><br><sub><b>Practice.</b> Fix the code and let the detectors check it.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/dashboard.png" alt="Dashboard with statistics"><br><sub><b>Dashboard.</b> Your progress and repeated mistakes.</sub></td>
+    <td width="50%"><img src="docs/screenshots/dashboard.jpeg" alt="Dashboard with statistics"><br><sub><b>Dashboard.</b> Your progress and repeated mistakes.</sub></td>
     <td width="50%"><img src="docs/screenshots/login.png" alt="Sign in page"><br><sub><b>Accounts.</b> Cookie-based sign in.</sub></td>
   </tr>
 </table>
